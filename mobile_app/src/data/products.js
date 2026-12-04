@@ -30,15 +30,15 @@ export const CHINA_STORE_LINKS = {
 export const THREE_REGIONS = [
   {
     id: 'USA',
-    name: 'USA Mart',
-    flag: '🇺🇸',
+    name: 'USA & Canada',
+    flag: '🇺🇸 🇨🇦',
     categories: ['All', 'Most Sales', 'Available', 'Food', 'Supplements', 'Skin care products', 'Others'],
   },
   {
-    id: 'ARABIAN',
-    name: 'Arabian Mart',
-    flag: '🇸🇦 🇦🇪',
-    categories: ['All', 'Most Sales', 'Available', 'Perfume & Oud', 'Abaya & Fashion', 'Supplements', 'Others'],
+    id: 'HABESHA',
+    name: 'Habesha Mart',
+    flag: '🇪🇹',
+    categories: ['All', 'Most Sales', 'Available', 'Habesha Fashion', 'Coffee & Honey', 'Spices & Food', 'Others'],
   },
   {
     id: 'KOREAN',
@@ -138,8 +138,8 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 7,
-    country: 'ARABIAN',
-    category: 'Perfume & Oud',
+    country: 'HABESHA',
+    category: 'Spices & Food',
     name: 'Lattafa Khamrah Luxury Arabian Eau de Parfum',
     size: '100ml',
     price_etb: 3800,
@@ -153,8 +153,8 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 8,
-    country: 'ARABIAN',
-    category: 'Perfume & Oud',
+    country: 'HABESHA',
+    category: 'Spices & Food',
     name: 'Royal Bakhoor Oud Incense & Burner Gift Set',
     size: '80g Jar',
     price_etb: 2200,
@@ -167,8 +167,8 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 9,
-    country: 'ARABIAN',
-    category: 'Abaya & Fashion',
+    country: 'HABESHA',
+    category: 'Habesha Fashion',
     name: 'Dubai Nida Crepe Luxury Open Abaya with Matching Sheila',
     size: '54 / 56 / 58',
     price_etb: 6500,
@@ -181,8 +181,8 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 10,
-    country: 'ARABIAN',
-    category: 'Abaya & Fashion',
+    country: 'HABESHA',
+    category: 'Habesha Fashion',
     name: 'Embroidered Medinah Silk Hijab & Under-Cap Set',
     size: '180 x 75 cm',
     price_etb: 1450,
@@ -195,7 +195,7 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 11,
-    country: 'ARABIAN',
+    country: 'HABESHA',
     category: 'Supplements',
     name: 'Pure Yemeni Sidr Honey (100% Natural)',
     size: '500g',
@@ -209,7 +209,7 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 12,
-    country: 'ARABIAN',
+    country: 'HABESHA',
     category: 'Supplements',
     name: 'Cold-Pressed Black Seed (Habbat Al-Baraka) Oil',
     size: '250ml',
@@ -223,7 +223,7 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 13,
-    country: 'ARABIAN',
+    country: 'HABESHA',
     category: 'Others',
     name: 'Dubai Chocolate (Pistachio & Kunafa Bar)',
     size: '200g Bar',
@@ -237,7 +237,7 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 14,
-    country: 'ARABIAN',
+    country: 'HABESHA',
     category: 'Others',
     name: 'Baharat Mushakkal (Arabian Mix Spices)',
     size: 'Shaker Bottle',
@@ -251,7 +251,7 @@ export const INITIAL_PRODUCTS = [
   },
   {
     id: 15,
-    country: 'ARABIAN',
+    country: 'HABESHA',
     category: 'Others',
     name: 'Dried Pink Rose Buds (For Tea & Decor)',
     size: 'Pack',

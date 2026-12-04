@@ -164,9 +164,9 @@
           },
           {
             id: 7,
-            country: 'ARABIAN',
-            category: 'Perfume & Oud',
-            name: "Lattafa Khamrah Luxury Arabian Eau de Parfum",
+            country: 'HABESHA',
+            category: 'Spices & Food',
+            name: "Traditional Ethiopian Yirgacheffe Roasted Coffee Beans",
             size: "100ml",
             price_etb: 3800,
             photo_url: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=500&auto=format&fit=crop&q=80",
@@ -179,9 +179,9 @@
           },
           {
             id: 8,
-            country: 'ARABIAN',
-            category: 'Perfume & Oud',
-            name: "Royal Bakhoor Oud Incense & Burner Gift Set",
+            country: 'HABESHA',
+            category: 'Spices & Food',
+            name: "Organic Ethiopian Berbere & Mitmita Spice Gift Pack",
             size: "80g Jar",
             price_etb: 2200,
             photo_url: "https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=500&auto=format&fit=crop&q=80",
@@ -193,9 +193,9 @@
           },
           {
             id: 9,
-            country: 'ARABIAN',
-            category: 'Abaya & Fashion',
-            name: "Dubai Nida Crepe Luxury Open Abaya with Matching Sheila",
+            country: 'HABESHA',
+            category: 'Habesha Fashion',
+            name: "Handwoven Habesha Kemis (Modern Ethiopian Cotton Dress)",
             size: "54 / 56 / 58",
             price_etb: 6500,
             photo_url: "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=500&auto=format&fit=crop&q=80",
@@ -207,9 +207,9 @@
           },
           {
             id: 10,
-            country: 'ARABIAN',
-            category: 'Abaya & Fashion',
-            name: "Embroidered Medinah Silk Hijab & Under-Cap Set",
+            country: 'HABESHA',
+            category: 'Habesha Fashion',
+            name: "Handcrafted Ethiopian Netela & Scarf Set",
             size: "180 x 75 cm",
             price_etb: 1450,
             photo_url: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=500&auto=format&fit=crop&q=80",
@@ -221,9 +221,9 @@
           },
           {
             id: 11,
-            country: 'ARABIAN',
-            category: 'Supplements',
-            name: "Pure Yemeni Sidr Honey (100% Natural)",
+            country: 'HABESHA',
+            category: 'Coffee & Honey',
+            name: "Pure Tigray White Honey (100% Natural)",
             size: "500g",
             price_etb: 4200,
             photo_url: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500&auto=format&fit=crop&q=80",
@@ -235,7 +235,7 @@
           },
           {
             id: 12,
-            country: 'ARABIAN',
+            country: 'HABESHA',
             category: 'Supplements',
             name: "Cold-Pressed Black Seed (Habbat Al-Baraka) Oil",
             size: "250ml",
@@ -249,7 +249,7 @@
           },
           {
             id: 13,
-            country: 'ARABIAN',
+            country: 'HABESHA',
             category: 'Others',
             name: "Dubai Chocolate (Pistachio & Kunafa Bar)",
             size: "200g Bar",
@@ -263,7 +263,7 @@
           },
           {
             id: 14,
-            country: 'ARABIAN',
+            country: 'HABESHA',
             category: 'Others',
             name: "Baharat Mushakkal (Arabian Mix Spices)",
             size: "Shaker Bottle",
@@ -277,7 +277,7 @@
           },
           {
             id: 15,
-            country: 'ARABIAN',
+            country: 'HABESHA',
             category: 'Others',
             name: "Dried Pink Rose Buds (For Tea & Decor)",
             size: "Pack",
@@ -293,8 +293,8 @@
 
         // 3 Marts Shelf (Requirement 3)
         const THREE_REGIONS = [
-          { id: 'USA', name: 'USA Mart', flag: '🇺🇸', categories: ['All', 'Most Sales', 'Available', 'Food', 'Supplements', 'Skin care products', 'Others'] },
-          { id: 'ARABIAN', name: 'Arabian Mart', flag: '🇸🇦 🇦🇪', categories: ['All', 'Most Sales', 'Available', 'Perfume & Oud', 'Abaya & Fashion', 'Supplements', 'Others'] },
+          { id: 'USA', name: 'USA & Canada', flag: '🇺🇸 🇨🇦', categories: ['All', 'Most Sales', 'Available', 'Food', 'Supplements', 'Skin care products', 'Others'] },
+          { id: 'HABESHA', name: 'Habesha Mart', flag: '🇪🇹', categories: ['All', 'Most Sales', 'Available', 'Habesha Fashion', 'Coffee & Honey', 'Spices & Food', 'Others'] },
           { id: 'KOREAN', name: 'Korean Mart', flag: '🇰🇷', categories: ['All', 'Most Sales', 'Available', 'Skin care products'] }
         ];
 
@@ -305,6 +305,8 @@
           // Shelf state (Requirement 3: 3 Marts)
           const [selectedRegion, setSelectedRegion] = useState('USA');
           const [regionCategory, setRegionCategory] = useState('All');
+          const [shelfSearchOpen, setShelfSearchOpen] = useState(false);
+          const [shelfSearchQuery, setShelfSearchQuery] = useState('');
 
           // Worker role detection
           const urlParams = new URLSearchParams(window.location.search);
@@ -417,10 +419,10 @@
               .then(function(data) {
                 if (data.success && Array.isArray(data.products)) {
                   const validRemote = data.products.filter(function(p) {
-                    return p && p.country && ['USA', 'KOREAN', 'ARABIAN'].indexOf(p.country.toUpperCase()) !== -1;
+                    return p && p.country && ['USA', 'CANADA', 'USA & CANADA', 'KOREAN', 'HABESHA', 'ARABIAN'].indexOf(p.country.toUpperCase()) !== -1;
                   }).map(function(p) {
                     return Object.assign({}, p, {
-                      country: p.country.toUpperCase(),
+                      country: (function(c) { return (c === 'CANADA' || c === 'USA & CANADA') ? 'USA' : (c === 'ARABIAN' ? 'HABESHA' : c); })(p.country.toUpperCase()),
                       photos: (p.photos && p.photos.length > 0) ? p.photos : (p.photo_url ? [p.photo_url] : [])
                     });
                   });
@@ -984,6 +986,67 @@
                     h('span', { className: 'text-[10px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200' }, '1-2 ቀን')
                   ),
 
+                  // Search Button & Available Product Suggestions (just above the 3 Marts)
+                  h('div', { className: 'relative shrink-0' },
+                    h('div', { className: 'flex items-center gap-1' },
+                      h('button', {
+                        type: 'button',
+                        onClick: function() { setShelfSearchOpen(!shelfSearchOpen); },
+                        className: 'flex-1 py-1 px-2.5 rounded-lg bg-stone-100 hover:bg-amber-50 border border-stone-200 text-left flex items-center justify-between text-[11px] text-stone-600 font-bold cursor-pointer'
+                      },
+                        h('span', null, shelfSearchQuery ? '🔍 ' + shelfSearchQuery : '🔍 እቃ ፈልግ (Search available products...)'),
+                        h('span', { className: 'text-[9px] text-amber-700 font-black' }, shelfSearchOpen ? '▲ ዝጋ' : '▼ ፈልግ')
+                      )
+                    ),
+                    shelfSearchOpen ? h('div', { className: 'mt-1 p-1.5 bg-white rounded-xl border border-amber-300 shadow-md space-y-1.5 max-h-48 overflow-y-auto z-40' },
+                      h('input', {
+                        type: 'text',
+                        autoFocus: true,
+                        value: shelfSearchQuery,
+                        onChange: function(e) { setShelfSearchQuery(e.target.value); },
+                        placeholder: 'የእቃ ስም ይጻፉ ወይም ከታች ይምረጡ...',
+                        className: 'w-full px-2 py-1 rounded-lg border border-stone-300 text-[11px] outline-none focus:ring-1 focus:ring-amber-500'
+                      }),
+                      (function() {
+                        const q = shelfSearchQuery.trim().toLowerCase();
+                        const matches = products.filter(function(p) {
+                          if (!q) return true;
+                          return (p.name || '').toLowerCase().indexOf(q) !== -1 ||
+                                 (p.category || '').toLowerCase().indexOf(q) !== -1 ||
+                                 (p.country || '').toLowerCase().indexOf(q) !== -1;
+                        }).slice(0, 12);
+                        if (matches.length === 0) {
+                          return h('p', { className: 'text-[10px] text-stone-500 text-center py-2' }, 'ምንም የተገኘ እቃ የለም');
+                        }
+                        return matches.map(function(mp) {
+                          return h('button', {
+                            key: 'sug-' + mp.id,
+                            type: 'button',
+                            onClick: function() {
+                              const reg = (mp.country || 'USA').toUpperCase();
+                              setSelectedRegion(reg === 'ARABIAN' ? 'HABESHA' : (reg === 'CANADA' ? 'USA' : reg));
+                              setRegionCategory('All');
+                              setShelfSearchOpen(false);
+                              setZoomedProduct(mp);
+                              setZoomPhotoIdx(0);
+                              setZoomScale(1);
+                            },
+                            className: 'w-full p-1.5 rounded-lg hover:bg-amber-50 border border-stone-100 flex items-center justify-between text-left gap-2'
+                          },
+                            h('div', { className: 'flex items-center space-x-2 min-w-0' },
+                              h('img', { src: (mp.photos && mp.photos[0]) || mp.photo_url, alt: '', className: 'w-7 h-7 rounded object-cover shrink-0 bg-stone-100' }),
+                              h('div', { className: 'min-w-0' },
+                                h('p', { className: 'text-[10.5px] font-bold text-stone-900 truncate' }, mp.name),
+                                h('p', { className: 'text-[9px] text-stone-500' }, (mp.country === 'HABESHA' ? '🇪🇹 Habesha' : (mp.country === 'KOREAN' ? '🇰🇷 Korean' : '🇺🇸🇨🇦 USA/CA')) + ' • ' + mp.category)
+                              )
+                            ),
+                            h('span', { className: 'text-[10px] font-black text-amber-700 shrink-0' }, Number(mp.price_etb).toLocaleString() + ' ETB')
+                          );
+                        });
+                      })()
+                    ) : null
+                  ),
+
                   // 3 Marts Tabs
                   h('div', { className: 'grid grid-cols-3 gap-1.5' },
                     THREE_REGIONS.map(function(r) {
@@ -1494,8 +1557,8 @@
                       onChange: function(e) { setNewProdCountry(e.target.value); },
                       className: 'p-2 rounded-lg border border-stone-300 font-bold'
                     },
-                      h('option', { value: 'USA' }, '🇺🇸 USA Mart'),
-                      h('option', { value: 'ARABIAN' }, '🇸🇦 🇦🇪 Arabian Mart'),
+                      h('option', { value: 'USA' }, '🇺🇸 🇨🇦 USA & Canada'),
+                      h('option', { value: 'HABESHA' }, '🇪🇹 Habesha Mart'),
                       h('option', { value: 'KOREAN' }, '🇰🇷 Korean Mart')
                     ),
                     h('select', {
