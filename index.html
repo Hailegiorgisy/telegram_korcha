@@ -298,6 +298,52 @@
           { id: 'KOREAN', name: 'Korean Mart', flag: '🇰🇷', categories: ['All', 'Most Sales', 'Available', 'Skin care products'] }
         ];
 
+        function renderMartFlags(regionId) {
+          if (regionId === 'USA') {
+            return h('div', { className: 'flex items-center justify-center space-x-1 mb-0.5' },
+              // Small USA Flag SVG
+              h('svg', { viewBox: '0 0 24 16', className: 'w-4 h-[11px] rounded-[2px] border border-stone-300/60 shrink-0' },
+                h('rect', { width: 24, height: 16, fill: '#b22234' }),
+                h('rect', { y: 2.3, width: 24, height: 2.3, fill: '#fff' }),
+                h('rect', { y: 6.9, width: 24, height: 2.3, fill: '#fff' }),
+                h('rect', { y: 11.5, width: 24, height: 2.3, fill: '#fff' }),
+                h('rect', { width: 10, height: 9.2, fill: '#3c3b6e' })
+              ),
+              // Small Canada Flag SVG
+              h('svg', { viewBox: '0 0 24 16', className: 'w-4 h-[11px] rounded-[2px] border border-stone-300/60 shrink-0' },
+                h('rect', { width: 24, height: 16, fill: '#fff' }),
+                h('rect', { width: 6, height: 16, fill: '#d80621' }),
+                h('rect', { x: 18, width: 6, height: 16, fill: '#d80621' }),
+                h('polygon', { points: '12,3 13,6 15,5.5 13.5,8 15,9.5 12.5,9.5 12.5,12.5 11.5,12.5 11.5,9.5 9,9.5 10.5,8 9,5.5 11,6', fill: '#d80621' })
+              )
+            );
+          }
+          if (regionId === 'HABESHA') {
+            return h('div', { className: 'flex items-center justify-center mb-0.5' },
+              // Small Ethiopian Flag SVG
+              h('svg', { viewBox: '0 0 24 16', className: 'w-4 h-[11px] rounded-[2px] border border-stone-300/60 shrink-0' },
+                h('rect', { width: 24, height: 5.33, fill: '#078930' }),
+                h('rect', { y: 5.33, width: 24, height: 5.34, fill: '#fcdd09' }),
+                h('rect', { y: 10.67, width: 24, height: 5.33, fill: '#da121a' }),
+                h('circle', { cx: 12, cy: 8, r: 3.1, fill: '#0f47af' }),
+                h('circle', { cx: 12, cy: 8, r: 1.4, fill: 'none', stroke: '#fcdd09', strokeWidth: 0.7 })
+              )
+            );
+          }
+          return h('div', { className: 'flex items-center justify-center mb-0.5' },
+            // Small South Korea Flag SVG
+            h('svg', { viewBox: '0 0 24 16', className: 'w-4 h-[11px] rounded-[2px] border border-stone-300/60 shrink-0' },
+              h('rect', { width: 24, height: 16, fill: '#fff' }),
+              h('path', { d: 'M12,4 A4,4 0 0,1 12,12 A2,2 0 0,1 12,8 A2,2 0 0,0 12,4', fill: '#cd2e3a' }),
+              h('path', { d: 'M12,12 A4,4 0 0,1 12,4 A2,2 0 0,1 12,8 A2,2 0 0,0 12,12', fill: '#0047a0' }),
+              h('line', { x1: 4, y1: 5, x2: 6.5, y2: 2.5, stroke: '#111', strokeWidth: 1.1 }),
+              h('line', { x1: 17.5, y1: 2.5, x2: 20, y2: 5, stroke: '#111', strokeWidth: 1.1 }),
+              h('line', { x1: 4, y1: 11, x2: 6.5, y2: 13.5, stroke: '#111', strokeWidth: 1.1 }),
+              h('line', { x1: 17.5, y1: 13.5, x2: 20, y2: 11, stroke: '#111', strokeWidth: 1.1 })
+            )
+          );
+        }
+
         function KorchaApp() {
           const [activeTab, setActiveTab] = useState('home');
           const [products, setProducts] = useState(INITIAL_PRODUCTS);
@@ -1059,7 +1105,7 @@
                         },
                         className: 'py-1 px-1 rounded-lg text-center border transition-all cursor-pointer ' + (isSelected ? 'border-amber-500 bg-amber-500 text-stone-950 font-black shadow-xs' : 'border-stone-200 bg-stone-50 text-stone-700 font-bold hover:bg-amber-50')
                       },
-                        h('span', { className: 'text-sm block leading-none' }, r.flag),
+                        renderMartFlags(r.id),
                         h('span', { className: 'text-[10px] block font-extrabold truncate mt-1' }, r.name)
                       );
                     })
