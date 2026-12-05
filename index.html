@@ -782,7 +782,7 @@
               });
           };
 
-          // Render Compact Product Card (Small 48x48 thumbnail; tap to zoom in detail)
+          // Render Compact 3-per-row Product Tile (44x44 thumbnail; tap to zoom in detail)
           const renderProductCard = function(p) {
             const photoList = (p.photos && p.photos.length > 0) ? p.photos : [p.photo_url];
             const currentIdx = cardPhotoIndexes[p.id] || 0;
@@ -794,64 +794,58 @@
               setZoomScale(1);
             };
 
-            return h('div', { key: p.id, className: 'bg-white rounded-xl border border-stone-200 p-1.5 shadow-2xs flex flex-col justify-between gap-1.5' },
-              h('div', { className: 'flex items-start space-x-2' },
-                // Small 48x48 Thumbnail (Tap to Zoom & See Multi-Photos)
+            return h('div', { key: p.id, className: 'bg-white rounded-lg border border-stone-200 p-1 shadow-2xs flex flex-col justify-between gap-1 min-w-0' },
+              // Top: Save Heart + Small 44x44 Thumbnail (Tap to Zoom)
+              h('div', { className: 'relative flex justify-center pt-0.5' },
                 h('div', {
                   onClick: openDetail,
-                  className: 'relative w-12 h-12 rounded-lg bg-stone-100 cursor-pointer overflow-hidden shrink-0 border border-stone-200'
+                  className: 'relative w-11 h-11 rounded-md bg-stone-100 cursor-pointer overflow-hidden border border-stone-200'
                 },
                   h('img', {
                     src: activePhoto,
                     alt: p.name,
                     className: 'w-full h-full object-cover'
                   }),
-                  h('span', { className: 'absolute bottom-0 right-0 bg-stone-900/75 text-white text-[7px] px-1 rounded-tl font-bold' }, '🔍')
+                  h('span', { className: 'absolute bottom-0 right-0 bg-stone-900/75 text-white text-[6.5px] px-0.5 rounded-tl font-bold' }, '🔍')
                 ),
-
-                // Price-First Info
-                h('div', { onClick: openDetail, className: 'flex-1 min-w-0 cursor-pointer space-y-0.5' },
-                  h('div', { className: 'flex items-center justify-between gap-1' },
-                    h('span', { className: 'text-[11.5px] font-black text-emerald-700 leading-none truncate' }, Number(p.price_etb).toLocaleString() + ' ETB'),
-                    !isWorkerModeActive ? h('button', {
-                      type: 'button',
-                      onClick: function(e) { toggleSaved(p.id, e); },
-                      className: 'text-[11px] leading-none shrink-0'
-                    }, savedIds.indexOf(p.id) !== -1 ? '❤️' : '🤍') : null
-                  ),
-                  h('h4', { className: 'font-extrabold text-[10px] text-stone-900 line-clamp-2 leading-tight' }, p.name),
-                  h('div', { className: 'flex items-center justify-between text-[8px] text-stone-500' },
-                    h('span', { className: 'truncate' }, p.size || 'Std'),
-                    h('span', { className: 'text-emerald-700 font-bold shrink-0' }, '✓ Orig')
-                  )
-                )
+                !isWorkerModeActive ? h('button', {
+                  type: 'button',
+                  onClick: function(e) { toggleSaved(p.id, e); },
+                  className: 'absolute top-0 right-0 text-[9px] leading-none'
+                }, savedIds.indexOf(p.id) !== -1 ? '❤️' : '🤍') : null
               ),
 
-              // Role Actions
+              // Middle: ETB Price + 1-line Title
+              h('div', { onClick: openDetail, className: 'cursor-pointer text-center space-y-0.5 min-w-0' },
+                h('p', { className: 'text-[10px] font-black text-emerald-700 leading-none truncate' }, Number(p.price_etb).toLocaleString() + ' ETB'),
+                h('h4', { className: 'font-bold text-[8.5px] text-stone-900 truncate leading-tight' }, p.name)
+              ),
+
+              // Bottom: Compact 2-button row
               isWorkerModeActive ? (
-                h('div', { className: 'grid grid-cols-2 gap-1' },
+                h('div', { className: 'grid grid-cols-2 gap-0.5' },
                   h('button', {
                     onClick: function() { setEditingProduct(Object.assign({}, p)); },
-                    className: 'py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-[9.5px] border border-amber-300'
-                  }, '✏️ አርም'),
+                    className: 'py-0.5 rounded bg-amber-50 text-amber-900 font-bold text-[8px] border border-amber-300'
+                  }, '✏️'),
                   h('button', {
                     onClick: function() { handleDeleteProduct(p.id); },
-                    className: 'py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold text-[9.5px] border border-red-200'
-                  }, '🗑️ አጥፋ')
+                    className: 'py-0.5 rounded bg-red-50 text-red-700 font-bold text-[8px] border border-red-200'
+                  }, '🗑️')
                 )
               ) : (
-                h('div', { className: 'grid grid-cols-2 gap-1' },
+                h('div', { className: 'grid grid-cols-2 gap-0.5' },
                   h('button', {
                     onClick: function() { addToCart(p); },
-                    className: 'py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-[9.5px] flex items-center justify-center border border-amber-300'
-                  }, '+ ዘምቢል'),
+                    className: 'py-0.5 rounded bg-amber-100 text-amber-950 font-bold text-[8px] border border-amber-300 truncate'
+                  }, '+ዘምቢል'),
                   h('button', {
                     onClick: function() {
                       setDirectOrderProduct(p);
                       setDirectOrderQty(1);
                     },
-                    className: 'py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[9.5px] shadow-xs'
-                  }, '⚡ እዘዝ')
+                    className: 'py-0.5 rounded bg-amber-500 text-stone-950 font-black text-[8px] truncate'
+                  }, 'እዘዝ')
                 )
               )
             );
@@ -1122,7 +1116,7 @@
                   ),
 
                   // Products Grid or Empty Shelf State (Requirement 3 verbatim quote)
-                  inStockRegionProducts.length > 0 ? h('div', { className: 'flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-2 gap-1.5 pt-1 content-start pb-10' },
+                  inStockRegionProducts.length > 0 ? h('div', { className: 'flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-3 gap-1 pt-1 content-start pb-10' },
                     inStockRegionProducts.map(renderProductCard)
                   ) : (
                     // EMPTY SHELF EXACT REQUIRED AMHARIC MESSAGE:
