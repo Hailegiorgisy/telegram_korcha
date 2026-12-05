@@ -56,7 +56,7 @@ export default function ProductCard({ product, onZoom, onAddToCart, onDirectOrde
 
           <View style={styles.actions}>
             <TouchableOpacity onPress={() => onAddToCart(product)} style={styles.cartBtn}>
-              <Text style={styles.cartBtnText}>+ ካርት</Text>
+              <Text style={styles.cartBtnText}>+ ዘምቢል</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => onDirectOrder(product)} style={styles.orderBtn}>
               <Text style={styles.orderBtnText}>እዘዝ</Text>
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   imageBox: {
-    height: 68,
+    height: 54,
     backgroundColor: '#f5f5f4',
     position: 'relative',
   },

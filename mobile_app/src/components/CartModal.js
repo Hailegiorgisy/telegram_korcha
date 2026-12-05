@@ -9,13 +9,13 @@ export default function CartModal({ visible, cart, onClose, onUpdateQty, onCheck
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title}>የግዢ ካርት (Shopping Cart)</Text>
+            <Text style={styles.title}>የግዢ ዘምቢል (Shopping Cart)</Text>
             <TouchableOpacity onPress={onClose}><Text style={styles.close}>✕</Text></TouchableOpacity>
           </View>
 
           <ScrollView style={{ maxHeight: 340 }}>
             {cart.length === 0 ? (
-              <Text style={styles.empty}>ካርትዎ ባዶ ነው።</Text>
+              <Text style={styles.empty}>ዘምቢልዎ ባዶ ነው።</Text>
             ) : (
               cart.map((item) => (
                 <View key={item.product.id} style={styles.row}>
@@ -39,7 +39,7 @@ export default function CartModal({ visible, cart, onClose, onUpdateQty, onCheck
 
           <View style={styles.footer}>
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>ጠቅላላ የካርት ዋጋ:</Text>
+              <Text style={styles.totalLabel}>ጠቅላላ የዘምቢል ዋጋ:</Text>
               <Text style={styles.totalVal}>{totalPrice.toLocaleString()} ETB</Text>
             </View>
             <TouchableOpacity

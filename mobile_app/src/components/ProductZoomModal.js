@@ -105,7 +105,7 @@ export default function ProductZoomModal({ product, initialIdx = 0, onClose, onA
               onPress={() => { onAddToCart(product); onClose(); }}
               style={styles.cartBtn}
             >
-              <Text style={styles.cartBtnText}>+ ወደ ካርት ጨምር</Text>
+              <Text style={styles.cartBtnText}>+ ወደ ዘምቢል ጨምር</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => { onClose(); onDirectOrder(product); }}

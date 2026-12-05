@@ -141,7 +141,7 @@ export default function App() {
       {/* Floating Cart Bar */}
       {totalCartCount > 0 && !isCartOpen && (
         <TouchableOpacity onPress={() => setIsCartOpen(true)} style={styles.floatingCart}>
-          <Text style={styles.floatingCartLabel}>🛒 የግዢ ካርት ({totalCartCount} እቃዎች)</Text>
+          <Text style={styles.floatingCartLabel}>🛒 የግዢ ዘምቢል ({totalCartCount} እቃዎች)</Text>
           <Text style={styles.floatingCartPrice}>{totalCartPrice.toLocaleString()} ETB →</Text>
         </TouchableOpacity>
       )}
