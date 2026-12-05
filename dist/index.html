@@ -365,6 +365,16 @@
           const [workerPreviewCustomer, setWorkerPreviewCustomer] = useState(false);
           const isWorkerModeActive = isAuthorizedWorker && !workerPreviewCustomer;
 
+          // Remember customer phone for zero-typing repeat orders
+          const getSavedPhone = function() {
+            try { return localStorage.getItem('korcha_phone') || ''; } catch (e) { return ''; }
+          };
+          const rememberPhone = function(ph) {
+            if (!ph || !String(ph).trim()) return;
+            try { localStorage.setItem('korcha_phone', String(ph).trim()); } catch (e) {}
+          };
+          const [copiedAcct, setCopiedAcct] = useState(false);
+
           // Saved / Favorites state (Jiji-style quick save)
           const [savedIds, setSavedIds] = useState(function() {
             try {
@@ -392,7 +402,7 @@
 
           // Direct Order Modal for In-Stock Products
           const [directOrderProduct, setDirectOrderProduct] = useState(null);
-          const [directOrderPhone, setDirectOrderPhone] = useState('');
+          const [directOrderPhone, setDirectOrderPhone] = useState(getSavedPhone);
           const [directOrderQty, setDirectOrderQty] = useState(1);
           const [directOrderPayment, setDirectOrderPayment] = useState('telebirr');
           const [paymentAccounts, setPaymentAccounts] = useState({ telebirrPhone: '+251-996237800', cbeAccount: '10001116390' });
@@ -400,7 +410,7 @@
           const [receiptFile, setReceiptFile] = useState(null);
           const [transactionRef, setTransactionRef] = useState('');
           const [isSubmittingReceipt, setIsSubmittingReceipt] = useState(false);
-          const [cartPhone, setCartPhone] = useState('');
+          const [cartPhone, setCartPhone] = useState(getSavedPhone);
           const [cartPaymentMethod, setCartPaymentMethod] = useState('telebirr');
 
           // Sourcing Quote modal
@@ -408,7 +418,7 @@
           const [quoteMode, setQuoteMode] = useState('link');
           const [quoteUrl, setQuoteUrl] = useState('');
           const [quoteSpecs, setQuoteSpecs] = useState('');
-          const [quotePhone, setQuotePhone] = useState('');
+          const [quotePhone, setQuotePhone] = useState(getSavedPhone);
           const [quoteSite, setQuoteSite] = useState('');
           const [quoteFiles, setQuoteFiles] = useState([]);
 
@@ -429,7 +439,7 @@
             { id: 1, sender: 'worker', text: 'ሰላም! እንኳን ወደ ኮርቻ የደንበኞች አገልግሎት በደህና መጡ። በእጃችን ስላሉ እቃዎች ወይም ስለ ማዘዝ ምን ልርዳዎት?' }
           ]);
           const [newMsgText, setNewMsgText] = useState('');
-          const [chatPhone, setChatPhone] = useState('');
+          const [chatPhone, setChatPhone] = useState(getSavedPhone);
 
           // Tracker state & saved customer ticket codes
           const [savedCodes, setSavedCodes] = useState(function() {
@@ -670,7 +680,7 @@
             const total = directOrderProduct.price_etb * directOrderQty;
             const deposit = Math.round(total * 0.4);
             const fallbackCode = 'KC-' + Math.floor(100000 + Math.random() * 900000);
-            const chosenPhone = directOrderPhone.trim();
+            const chosenPhone = directOrderPhone.trim(); rememberPhone(chosenPhone);
             const chosenMethod = directOrderPayment;
 
             fetch('/api/shelf/order', {
@@ -720,7 +730,7 @@
               });
 
             setDirectOrderProduct(null);
-            setDirectOrderPhone('');
+            // keep remembered phone
             setDirectOrderQty(1);
           };
 
@@ -884,7 +894,7 @@
                           setDirectOrderQty(1);
                         },
                         className: 'py-1 px-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[10px] shadow-xs'
-                      }, 'እዘዝ (Order)')
+                      }, '⚡ እዘዝ')
                     )
                   )
                 )
@@ -941,6 +951,16 @@
             // Main Content Area
             h('main', { className: 'p-2 space-y-1.5 flex-1 min-h-0 flex flex-col overflow-hidden' },
               activeTab === 'home' ? [
+                // Active Order ('ትዕዛዝ') Quick-Jump Pill
+                !isWorkerModeActive && savedCodes.length > 0 ? h('button', {
+                  key: 'active-order-pill',
+                  type: 'button',
+                  onClick: function() { setActiveTab('tracker'); },
+                  className: 'shrink-0 w-full px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 flex items-center justify-between text-[11px] cursor-pointer'
+                },
+                  h('span', { className: 'font-black text-emerald-900' }, '📦 ትዕዛዝ (' + savedCodes[0] + ')'),
+                  h('span', { className: 'font-bold text-emerald-700' }, 'ሁኔታ እይ / ክፈል →')
+                ) : null,
                 // Worker Admin Banner
                 isWorkerModeActive ? h('div', { key: 'worker-bar', className: 'p-3 rounded-2xl bg-gradient-to-r from-stone-900 to-amber-950 text-white border border-amber-500/40 space-y-2' },
                   h('div', { className: 'flex items-center justify-between' },
@@ -1509,9 +1529,22 @@
                     paymentSession.total > 0 ? h('p', { className: 'font-bold text-emerald-800' }, '💰 የሚከፈል 40% ቅድመ ክፍያ: ' + paymentSession.deposit.toLocaleString() + ' ETB (ጠቅላላ: ' + paymentSession.total.toLocaleString() + ' ETB)') : h('p', { className: 'font-bold text-emerald-800' }, '💰 በሰራተኛ የተገለጸውን 40% ቅድመ ክፍያ ይክፈሉ'),
                     h('p', { className: 'text-[10.5px] font-bold text-amber-900' }, (paymentSession.orderType === 'indirect') ? '🚚 የመድረሻ ጊዜ፡ በ 10-14 ቀን ውስጥ ይደርሳል' : '🚚 የመድረሻ ጊዜ፡ በ 1-2 ቀን ውስጥ ይደርሳል (ከመደርደሪያ)'),
                     h('div', { className: 'pt-1 border-t border-amber-200/70' },
-                      paymentSession.paymentMethod === 'telebirr'
-                        ? h('p', { className: 'font-black text-amber-900' }, '📱 Telebirr ቁጥር: ' + paymentAccounts.telebirrPhone)
-                        : h('p', { className: 'font-black text-amber-900' }, '🏦 CBE ሂሳብ ቁጥር: ' + paymentAccounts.cbeAccount)
+                      (function() {
+                        const acctVal = paymentSession.paymentMethod === 'telebirr' ? paymentAccounts.telebirrPhone : paymentAccounts.cbeAccount;
+                        const acctLabel = paymentSession.paymentMethod === 'telebirr' ? '📱 Telebirr: ' : '🏦 CBE: ';
+                        return h('div', { className: 'flex items-center justify-between gap-2' },
+                          h('p', { className: 'font-black text-amber-900' }, acctLabel + acctVal),
+                          h('button', {
+                            type: 'button',
+                            onClick: function() {
+                              try { navigator.clipboard.writeText(acctVal); } catch (e) {}
+                              setCopiedAcct(true);
+                              setTimeout(function() { setCopiedAcct(false); }, 2000);
+                            },
+                            className: 'px-2 py-0.5 rounded-md bg-amber-500 text-stone-950 font-black text-[10px] shrink-0'
+                          }, copiedAcct ? '✓ ተቀድቷል' : '📋 ኮፒ')
+                        );
+                      })()
                     )
                   ),
                   tgCustomerUsername ? h('p', { className: 'text-[10px] text-emerald-700 font-bold' }, '✓ Telegram ተጠቃሚ: ' + tgCustomerUsername) : null,
@@ -1572,7 +1605,7 @@
                         alert('✅ የእቃ ማዘዣ ጥያቄዎ ደርሶናል! ሰራተኛችን ዋጋ አስልቶ ያሳውቅዎታል። (በ 10-14 ቀን ይደርሳል)');
                       });
                     setIsQuoteOpen(false);
-                    setQuotePhone('');
+                    rememberPhone(quotePhone.trim());
                     setQuoteSpecs('');
                     setQuoteUrl('');
                     setQuoteFiles([]);
