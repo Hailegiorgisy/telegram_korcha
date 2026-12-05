@@ -365,6 +365,22 @@
           const [workerPreviewCustomer, setWorkerPreviewCustomer] = useState(false);
           const isWorkerModeActive = isAuthorizedWorker && !workerPreviewCustomer;
 
+          // Saved / Favorites state (Jiji-style quick save)
+          const [savedIds, setSavedIds] = useState(function() {
+            try {
+              const raw = localStorage.getItem('korcha_saved');
+              return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+          });
+          const toggleSaved = function(id, e) {
+            if (e) e.stopPropagation();
+            setSavedIds(function(prev) {
+              const next = prev.indexOf(id) !== -1 ? prev.filter(function(x) { return x !== id; }) : prev.concat([id]);
+              try { localStorage.setItem('korcha_saved', JSON.stringify(next)); } catch (err) {}
+              return next;
+            });
+          };
+
           // Cart state (Standardized to ካርት)
           const [cart, setCart] = useState(function() {
             try {
@@ -555,6 +571,7 @@
             if (regionCategory === 'All') return true;
             if (regionCategory === 'Most Sales') return Boolean(p.is_bestseller);
             if (regionCategory === 'Available') return true;
+            if (regionCategory === 'Saved') return savedIds.indexOf(p.id) !== -1;
             return p.category && p.category.toLowerCase() === regionCategory.toLowerCase();
           });
 
@@ -820,22 +837,28 @@
                 )
               ),
 
-              // Product Info & Controls
+              // Product Info & Controls (Jiji-style ETB Price-First + Trust Pill + Save Heart)
               h('div', { className: 'p-1.5 space-y-0.5 flex flex-col justify-between flex-1' },
                 h('div', {
                   onClick: function() { setZoomedProduct(p); setZoomPhotoIdx(currentIdx); setZoomScale(1); },
-                  className: 'cursor-pointer'
+                  className: 'cursor-pointer space-y-0.5'
                 },
-                  h('h4', { className: 'font-extrabold text-[11px] text-stone-900 line-clamp-2 leading-tight' }, p.name),
-                  p.size ? h('p', { className: 'text-[9px] text-stone-500 mt-0.5' }, 'መጠን: ', h('b', null, p.size)) : null,
-                  p.description ? h('p', { className: 'text-[9.5px] text-stone-500 line-clamp-1 mt-0.5 leading-snug' }, p.description) : null
+                  h('div', { className: 'flex items-center justify-between' },
+                    h('span', { className: 'text-[12.5px] font-black text-emerald-700 leading-none' }, Number(p.price_etb).toLocaleString() + ' ETB'),
+                    !isWorkerModeActive ? h('button', {
+                      type: 'button',
+                      onClick: function(e) { toggleSaved(p.id, e); },
+                      className: 'text-xs leading-none px-1 py-0.5 rounded hover:bg-stone-100'
+                    }, savedIds.indexOf(p.id) !== -1 ? '❤️' : '🤍') : null
+                  ),
+                  h('h4', { className: 'font-extrabold text-[10.5px] text-stone-900 line-clamp-2 leading-tight' }, p.name),
+                  h('div', { className: 'flex items-center justify-between text-[8.5px] text-stone-500 pt-0.5' },
+                    h('span', { className: 'truncate' }, p.size ? ('መጠን: ' + p.size) : 'Standard'),
+                    h('span', { className: 'shrink-0 px-1 py-0.2 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' }, '✓ Original')
+                  )
                 ),
 
-                h('div', { className: 'pt-1.5 border-t border-stone-100 space-y-1' },
-                  h('div', { className: 'flex items-baseline justify-between' },
-                    h('span', { className: 'text-xs font-black text-amber-700' }, Number(p.price_etb).toLocaleString() + ' ETB'),
-                    !isWorkerModeActive ? h('span', { className: 'text-[8.5px] text-emerald-800 font-bold' }, 'በእጃችን ያለ') : null
-                  ),
+                h('div', { className: 'pt-1 border-t border-stone-100 space-y-1' },
 
                   // ROLE-BASED ACTIONS:
                   isWorkerModeActive ? (
@@ -1113,7 +1136,7 @@
 
                   // Category Filter Pills (All, Most Sales, Available, Food, Supplements, etc.)
                   h('div', { className: 'flex items-center space-x-1 overflow-x-auto no-scrollbar pt-0.5' },
-                    activeRegionObj.categories.map(function(cat) {
+                    activeRegionObj.categories.concat(['Saved']).map(function(cat) {
                       const isCatActive = regionCategory === cat;
                       return h('button', {
                         key: cat,
