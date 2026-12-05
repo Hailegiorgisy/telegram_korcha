@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   imageBox: {
-    height: 112,
+    height: 68,
     backgroundColor: '#f5f5f4',
     position: 'relative',
   },
