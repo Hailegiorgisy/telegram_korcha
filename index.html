@@ -750,7 +750,7 @@
                       setIsAddProductOpen(true);
                     },
                     className: 'w-full py-2 px-3 rounded-xl bg-amber-400 text-stone-950 font-black text-xs shadow-xs cursor-pointer'
-                  }, '+ አዲስ እቃ ወደ ' + activeRegionObj.name + ' መደርደሪያ ጨምር')
+                  }, '+ አዲስ እቃ ወደ ' + (selectedRegion === 'All' || selectedRegion === 'Saved' ? 'Korcha' : selectedRegion) + ' መደርደሪያ ጨምር')
                 ) : null,
 
                 // ==========================================
