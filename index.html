@@ -76,12 +76,12 @@
 
         // 6 Categories from CSV + Origin Subcategories
         const SIX_CATEGORIES = [
-          { id: 'Skin care by face skin type', name: 'Skin care by face skin type', icon: '🧴' },
-          { id: 'Spplements', name: 'Spplements', icon: '💊' },
-          { id: 'Food and kids milk', name: 'Food and kids milk', icon: '🍼' },
-          { id: 'Adult Body and Hair care', name: 'Adult Body and Hair care', icon: '✨' },
-          { id: 'Kids Body care', name: 'Kids Body care', icon: '🧸' },
-          { id: 'Habesha Mart', name: 'Habesha Mart', icon: '🌿' }
+          { id: 'Skin care by face skin type', name: 'Skin care by face skin type', icon: '🧴', image: '/public/categories/skin_care.jpg' },
+          { id: 'Spplements', name: 'Spplements', icon: '💊', image: '/public/categories/supplements.jpg' },
+          { id: 'Food and kids milk', name: 'Food and kids milk', icon: '🍼', image: '/public/categories/food_kids_milk.jpg' },
+          { id: 'Adult Body and Hair care', name: 'Adult Body and Hair care', icon: '✨', image: '/public/categories/adult_body_hair.jpg' },
+          { id: 'Kids Body care', name: 'Kids Body care', icon: '🧸', image: '/public/categories/kids_body_care.jpg' },
+          { id: 'Habesha Mart', name: 'Habesha Mart', icon: '🌿', image: '/public/categories/habesha_mart.jpg' }
         ];
 
         const ORIGIN_FLAGS = {
@@ -105,6 +105,11 @@
         function getCategoryIcon(cat) {
           const found = SIX_CATEGORIES.find(function(c) { return c.id === cat; });
           return found ? found.icon : '📦';
+        }
+
+        function getCategoryImage(cat) {
+          const found = SIX_CATEGORIES.find(function(c) { return c.id === cat; });
+          return found ? found.image : '/public/categories/skin_care.jpg';
         }
 
         function renderMartFlags(regionId) {
@@ -620,14 +625,12 @@
                   onClick: openDetail,
                   className: 'relative w-11 h-11 rounded-md bg-amber-50/70 cursor-pointer overflow-hidden border border-stone-200 flex items-center justify-center'
                 },
-                  activePhoto ? h('img', {
-                    src: activePhoto,
+                  h('img', {
+                    src: activePhoto || getCategoryImage(p.category),
                     alt: p.name,
-                    className: 'w-full h-full object-cover'
-                  }) : h('div', { className: 'flex flex-col items-center justify-center leading-none' },
-                    h('span', { className: 'text-sm' }, getCategoryIcon(p.category)),
-                    h('span', { className: 'text-[9px] mt-0.5' }, getOriginFlag(p.origin || p.country))
-                  ),
+                    className: 'w-full h-full object-cover ' + (activePhoto ? '' : 'opacity-90')
+                  }),
+                  !activePhoto ? h('span', { className: 'absolute top-0 left-0 text-[8px] bg-white/85 px-0.5 rounded-br leading-none' }, getOriginFlag(p.origin || p.country)) : null,
                   h('span', { className: 'absolute bottom-0 right-0 bg-stone-900/75 text-white text-[6.5px] px-0.5 rounded-tl font-bold' }, '🔍')
                 ),
                 !isWorkerModeActive ? h('button', {
@@ -894,9 +897,7 @@
                             className: 'w-full p-1.5 rounded-lg hover:bg-amber-50 border border-stone-100 flex items-center justify-between text-left gap-2'
                           },
                             h('div', { className: 'flex items-center space-x-2 min-w-0' },
-                              ((mp.photos && mp.photos[0]) || mp.photo_url)
-                                ? h('img', { src: (mp.photos && mp.photos[0]) || mp.photo_url, alt: '', className: 'w-7 h-7 rounded object-cover shrink-0 bg-stone-100' })
-                                : h('div', { className: 'w-7 h-7 rounded shrink-0 bg-amber-50 border border-stone-200 flex items-center justify-center text-xs' }, getCategoryIcon(mp.category)),
+                              h('img', { src: (mp.photos && mp.photos[0]) || mp.photo_url || getCategoryImage(mp.category), alt: '', className: 'w-7 h-7 rounded object-cover shrink-0 bg-stone-100' }),
                               h('div', { className: 'min-w-0' },
                                 h('p', { className: 'text-[10.5px] font-bold text-stone-900 truncate' }, mp.name),
                                 h('p', { className: 'text-[9px] text-stone-500 truncate' }, getOriginFlag(mp.origin || mp.country) + ' ' + (mp.origin || mp.country) + ' • ' + mp.category)
@@ -935,8 +936,8 @@
                           },
                           className: 'py-1 px-1 rounded-lg text-center border transition-all cursor-pointer ' + (isSelected ? 'border-amber-500 bg-amber-500 text-stone-950 font-black shadow-xs' : 'border-stone-200 bg-stone-50 text-stone-700 font-bold hover:bg-amber-50')
                         },
-                          h('span', { className: 'text-xs block leading-none' }, cat.icon),
-                          h('span', { className: 'text-[8.5px] block font-extrabold truncate mt-0.5 leading-tight' }, cat.name)
+                          h('img', { src: cat.image, alt: cat.name, className: 'w-7 h-7 rounded-md object-cover mx-auto border border-stone-200/80' }),
+                          h('span', { className: 'text-[8px] block font-extrabold truncate mt-0.5 leading-tight' }, cat.name)
                         );
                       })
                     )
