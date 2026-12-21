@@ -162,11 +162,21 @@
           const [activeTab, setActiveTab] = useState('home');
           const [products, setProducts] = useState(INITIAL_PRODUCTS);
 
-          // Shelf state (6 Categories + Country of Origin Subcategories)
+          // Shelf state (7 Categories + Full-Screen Category View + Promo Home)
           const [selectedRegion, setSelectedRegion] = useState('All');
           const [regionCategory, setRegionCategory] = useState('All');
           const [shelfSearchOpen, setShelfSearchOpen] = useState(false);
           const [shelfSearchQuery, setShelfSearchQuery] = useState('');
+          const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+          const [categorySearchQuery, setCategorySearchQuery] = useState('');
+
+          const openCategoryFullScreen = function(catId) {
+            setSelectedRegion(catId);
+            setRegionCategory('All');
+            setCategorySearchQuery('');
+            setShelfSearchOpen(false);
+            setCategoryModalOpen(true);
+          };
 
           // Worker role detection
           const urlParams = new URLSearchParams(window.location.search);
@@ -406,9 +416,16 @@
           });
 
           const inStockRegionProducts = categoryFilteredProducts.filter(function(p) {
-            if (regionCategory === 'All') return true;
-            const val = isUsaMartSelected ? (p.category || 'Other') : (p.origin || p.country || 'Other');
-            return val.toLowerCase() === regionCategory.toLowerCase();
+            if (regionCategory !== 'All') {
+              const val = isUsaMartSelected ? (p.category || 'Other') : (p.origin || p.country || 'Other');
+              if (val.toLowerCase() !== regionCategory.toLowerCase()) return false;
+            }
+            if (categoryModalOpen && categorySearchQuery.trim()) {
+              const q = categorySearchQuery.trim().toLowerCase();
+              const hay = ((p.name || '') + ' ' + (p.category || '') + ' ' + (p.origin || p.country || '') + ' ' + (p.size || '') + ' ' + (p.description || '')).toLowerCase();
+              return hay.indexOf(q) !== -1;
+            }
+            return true;
           });
 
           // Worker CRUD handlers
@@ -913,38 +930,35 @@
                   ),
 
                   // 7 Categories: Featured USA Mart (with USA Flag photo) + 6 CSV Categories Grid (3x2) + Quick All / Saved
+                  // Clicking any category opens it full screen
                   h('div', { className: 'space-y-1 shrink-0' },
                     h('div', { className: 'flex items-center justify-between gap-1' },
                       h('button', {
                         type: 'button',
-                        onClick: function() { setSelectedRegion('All'); setRegionCategory('All'); },
-                        className: 'px-2.5 py-1 rounded-lg text-[9.5px] font-black border cursor-pointer shrink-0 ' + (selectedRegion === 'All' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-100 text-stone-700 border-stone-200')
+                        onClick: function() { openCategoryFullScreen('All'); },
+                        className: 'px-2.5 py-1 rounded-lg text-[9.5px] font-black border cursor-pointer shrink-0 bg-stone-900 text-white border-stone-900 hover:bg-stone-800'
                       }, 'All (' + products.length + ')'),
                       h('button', {
                         type: 'button',
-                        onClick: function() { setSelectedRegion('USA Mart'); setRegionCategory('All'); },
-                        className: 'flex-1 py-0.5 px-2 rounded-lg border flex items-center justify-center gap-1.5 transition-all cursor-pointer ' + (selectedRegion === 'USA Mart' ? 'border-amber-500 bg-amber-500 text-stone-950 font-black shadow-xs' : 'border-blue-200 bg-blue-50/70 text-stone-900 font-extrabold hover:bg-amber-50')
+                        onClick: function() { openCategoryFullScreen('USA Mart'); },
+                        className: 'flex-1 py-0.5 px-2 rounded-lg border flex items-center justify-center gap-1.5 transition-all cursor-pointer border-blue-200 bg-blue-50/80 text-stone-900 font-extrabold hover:bg-amber-50'
                       },
                         h('img', { src: '/public/categories/usa_mart.jpg', alt: 'USA Mart', className: 'w-5 h-5 rounded-sm object-cover border border-stone-300 shrink-0' }),
                         h('span', { className: 'text-[9.5px] truncate' }, 'USA Mart (' + products.filter(function(p) { return (p.origin || p.country || '').toUpperCase() === 'USA'; }).length + ')')
                       ),
                       h('button', {
                         type: 'button',
-                        onClick: function() { setSelectedRegion('Saved'); setRegionCategory('All'); },
-                        className: 'px-2.5 py-1 rounded-lg text-[9.5px] font-black border cursor-pointer shrink-0 ' + (selectedRegion === 'Saved' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200')
+                        onClick: function() { openCategoryFullScreen('Saved'); },
+                        className: 'px-2.5 py-1 rounded-lg text-[9.5px] font-black border cursor-pointer shrink-0 bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
                       }, '❤️ (' + savedIds.length + ')')
                     ),
                     h('div', { className: 'grid grid-cols-3 gap-1' },
                       SIX_CATEGORIES.map(function(cat) {
-                        const isSelected = selectedRegion === cat.id;
                         return h('button', {
                           key: cat.id,
                           type: 'button',
-                          onClick: function() {
-                            setSelectedRegion(cat.id);
-                            setRegionCategory('All');
-                          },
-                          className: 'py-1 px-1 rounded-lg text-center border transition-all cursor-pointer ' + (isSelected ? 'border-amber-500 bg-amber-500 text-stone-950 font-black shadow-xs' : 'border-stone-200 bg-stone-50 text-stone-700 font-bold hover:bg-amber-50')
+                          onClick: function() { openCategoryFullScreen(cat.id); },
+                          className: 'py-1 px-1 rounded-lg text-center border transition-all cursor-pointer border-stone-200 bg-stone-50 text-stone-700 font-bold hover:border-amber-400 hover:bg-amber-50'
                         },
                           h('img', { src: cat.image, alt: cat.name, className: 'w-7 h-7 rounded-md object-cover mx-auto border border-stone-200/80' }),
                           h('span', { className: 'text-[8px] block font-extrabold truncate mt-0.5 leading-tight' }, cat.name)
@@ -953,40 +967,45 @@
                     )
                   ),
 
-                  // Subcategory Pills (Product Types for USA Mart, Country of Origin for the 6 Categories)
-                  h('div', { className: 'flex items-center space-x-1 overflow-x-auto no-scrollbar pt-0.5 shrink-0' },
-                    h('button', {
-                      key: 'All',
-                      type: 'button',
-                      onClick: function() { setRegionCategory('All'); },
-                      className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (regionCategory === 'All' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
-                    }, (isUsaMartSelected ? '📦 All Types (' : '🌍 All Origins (') + categoryFilteredProducts.length + ')'),
-                    availableSubcategories.map(function(sub) {
-                      const isSubActive = regionCategory.toLowerCase() === sub.toLowerCase();
-                      const label = isUsaMartSelected
-                        ? (getCategoryIcon(sub) + ' ' + sub + ' (' + subCounts[sub] + ')')
-                        : (getOriginFlag(sub) + ' ' + sub + ' (' + subCounts[sub] + ')');
-                      return h('button', {
-                        key: sub,
-                        type: 'button',
-                        onClick: function() { setRegionCategory(sub); },
-                        className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (isSubActive ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
-                      }, label);
-                    })
-                  ),
-
-                  // Products Grid or Empty Shelf State (Requirement 3 verbatim quote)
-                  inStockRegionProducts.length > 0 ? h('div', { className: 'flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-3 gap-1 pt-1 content-start pb-10' },
-                    inStockRegionProducts.map(renderProductCard)
-                  ) : (
-                    // EMPTY SHELF EXACT REQUIRED AMHARIC MESSAGE:
-                    h('div', { className: 'p-6 bg-stone-50 rounded-2xl text-center space-y-2 border border-stone-200 my-2' },
-                      h('span', { className: 'text-2xl block' }, '📦'),
-                      h('p', { className: 'text-xs font-bold text-stone-700' }, 'በዚህ መደርደሪያ ላይ ዕቃ የለም። ሌላ ከፈለጉ ይምረጡ'),
-                      h('button', {
-                        onClick: function() { setRegionCategory('All'); },
-                        className: 'px-3 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold text-[10px] shadow-xs'
-                      }, 'ሁሉንም እቃዎች እይ')
+                  // Lower Marketplace Advertising / Promo Area (STRICTLY 2 ROWS)
+                  h('div', { key: 'marketplace-promo-2rows', className: 'flex-1 min-h-0 flex flex-col justify-center gap-1.5 pt-1' },
+                    // Row 1: Featured Marketplace Banner
+                    h('div', {
+                      onClick: function() { openCategoryFullScreen('All'); },
+                      className: 'rounded-xl bg-gradient-to-r from-stone-900 via-amber-900 to-stone-900 text-white p-2.5 flex items-center justify-between gap-2 shadow-sm cursor-pointer'
+                    },
+                      h('div', { className: 'min-w-0' },
+                        h('p', { className: 'text-[11px] font-black text-amber-300 leading-tight truncate' }, 'ኮርቻ (Korcha) • 100% ኦሪጅናል ገበያ'),
+                        h('p', { className: 'text-[9px] text-stone-200 leading-snug truncate mt-0.5' }, 'USA, Canada, France, Korea & Habesha — ' + products.length + ' እቃዎች በእጃችን')
+                      ),
+                      h('span', { className: 'shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 text-[9px] font-black shadow-xs' }, 'ሁሉንም እይ →')
+                    ),
+                    // Row 2: 3 Compact Promo / Highlight Cards
+                    h('div', { className: 'grid grid-cols-3 gap-1.5' },
+                      h('div', {
+                        onClick: function() { openCategoryFullScreen('All'); },
+                        className: 'rounded-xl bg-emerald-50 border border-emerald-200 p-1.5 text-center cursor-pointer hover:bg-emerald-100/70'
+                      },
+                        h('span', { className: 'text-sm block leading-none' }, '🚚'),
+                        h('p', { className: 'text-[9px] font-black text-emerald-900 mt-0.5 leading-tight' }, '1–2 ቀን አቅርቦት'),
+                        h('p', { className: 'text-[7.5px] text-emerald-700 leading-tight truncate' }, 'Addis Ababa')
+                      ),
+                      h('div', {
+                        onClick: function() { openCategoryFullScreen('All'); },
+                        className: 'rounded-xl bg-amber-50 border border-amber-200 p-1.5 text-center cursor-pointer hover:bg-amber-100/70'
+                      },
+                        h('span', { className: 'text-sm block leading-none' }, '✅'),
+                        h('p', { className: 'text-[9px] font-black text-amber-900 mt-0.5 leading-tight' }, 'Telebirr / CBE'),
+                        h('p', { className: 'text-[7.5px] text-amber-700 leading-tight truncate' }, 'ቀላል ክፍያ')
+                      ),
+                      h('div', {
+                        onClick: function() { setIsQuoteOpen(true); },
+                        className: 'rounded-xl bg-blue-50 border border-blue-200 p-1.5 text-center cursor-pointer hover:bg-blue-100/70'
+                      },
+                        h('span', { className: 'text-sm block leading-none' }, '🛍️'),
+                        h('p', { className: 'text-[9px] font-black text-blue-900 mt-0.5 leading-tight' }, 'Direct Order'),
+                        h('p', { className: 'text-[7.5px] text-blue-700 leading-tight truncate' }, 'AliExpress / Shein')
+                      )
                     )
                   )
                 )
@@ -1564,6 +1583,94 @@
                     className: 'w-full p-2 rounded-lg border border-stone-300 h-16'
                   }),
                   h('button', { type: 'submit', className: 'w-full py-2.5 rounded-xl bg-amber-500 text-stone-950 font-black' }, 'ለውጦችን መዝግብ (Save)')
+                )
+              )
+            ) : null,
+
+            // Full-Screen Category Overlay (search inside category, filter subcategory, browse & order, X to go back)
+            categoryModalOpen ? h('div', { className: 'fixed inset-0 z-40 bg-stone-50 flex flex-col animate-fade-in' },
+              // Top Bar: Back / X button + Category Info + Item Count + Cart pill
+              h('div', { className: 'shrink-0 bg-white border-b border-stone-200 px-3 py-2 flex items-center justify-between gap-2 shadow-2xs' },
+                h('div', { className: 'flex items-center gap-2 min-w-0' },
+                  h('button', {
+                    type: 'button',
+                    onClick: function() { setCategoryModalOpen(false); setCategorySearchQuery(''); },
+                    className: 'w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-900 font-black flex items-center justify-center text-sm shrink-0 cursor-pointer',
+                    title: 'Back'
+                  }, '✕'),
+                  (selectedRegion === 'USA Mart'
+                    ? h('img', { src: '/public/categories/usa_mart.jpg', alt: 'USA Mart', className: 'w-8 h-8 rounded-lg object-cover border border-stone-200 shrink-0' })
+                    : (selectedRegion !== 'All' && selectedRegion !== 'Saved'
+                      ? h('img', { src: getCategoryImage(selectedRegion), alt: selectedRegion, className: 'w-8 h-8 rounded-lg object-cover border border-stone-200 shrink-0' })
+                      : h('div', { className: 'w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-sm shrink-0' }, selectedRegion === 'Saved' ? '❤️' : '🛍️')
+                    )
+                  ),
+                  h('div', { className: 'min-w-0' },
+                    h('h2', { className: 'text-xs font-black text-stone-900 truncate leading-tight' }, selectedRegion === 'All' ? 'All Products' : (selectedRegion === 'Saved' ? 'Saved Items' : selectedRegion)),
+                    h('p', { className: 'text-[9.5px] text-emerald-700 font-bold leading-tight' }, inStockRegionProducts.length + ' እቃዎች • 1–2 ቀን አቅርቦት')
+                  )
+                ),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { setCategoryModalOpen(false); setIsCartOpen(true); },
+                  className: 'shrink-0 px-2.5 py-1.5 rounded-full bg-amber-500 text-stone-950 font-black text-[10px] shadow-xs cursor-pointer'
+                }, '🛒 ዘምቢል (' + cart.reduce(function(sum, i) { return sum + (i.qty || 1); }, 0) + ')')
+              ),
+
+              // Search Inside This Category
+              h('div', { className: 'shrink-0 bg-white px-3 pt-2 pb-1.5 border-b border-stone-100 space-y-1.5' },
+                h('div', { className: 'relative flex items-center' },
+                  h('input', {
+                    type: 'text',
+                    value: categorySearchQuery,
+                    onChange: function(e) { setCategorySearchQuery(e.target.value); },
+                    placeholder: 'በዚህ ምድብ ውስጥ ፈልግ (Search in ' + (selectedRegion === 'All' ? 'all products' : selectedRegion) + ')...',
+                    className: 'w-full pl-3 pr-8 py-1.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white text-xs outline-none focus:ring-2 focus:ring-amber-500'
+                  }),
+                  categorySearchQuery ? h('button', {
+                    type: 'button',
+                    onClick: function() { setCategorySearchQuery(''); },
+                    className: 'absolute right-2 text-stone-500 hover:text-stone-900 font-bold text-xs cursor-pointer'
+                  }, '✕') : null
+                ),
+
+                // Subcategory Pills inside Full-Screen View
+                availableSubcategories.length > 1 ? h('div', { className: 'flex items-center space-x-1 overflow-x-auto no-scrollbar pb-0.5' },
+                  h('button', {
+                    key: 'All',
+                    type: 'button',
+                    onClick: function() { setRegionCategory('All'); },
+                    className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (regionCategory === 'All' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
+                  }, (isUsaMartSelected ? '📦 All Types (' : '🌍 All Origins (') + categoryFilteredProducts.length + ')'),
+                  availableSubcategories.map(function(sub) {
+                    const isSubActive = regionCategory.toLowerCase() === sub.toLowerCase();
+                    const label = isUsaMartSelected
+                      ? (getCategoryIcon(sub) + ' ' + sub + ' (' + subCounts[sub] + ')')
+                      : (getOriginFlag(sub) + ' ' + sub + ' (' + subCounts[sub] + ')');
+                    return h('button', {
+                      key: sub,
+                      type: 'button',
+                      onClick: function() { setRegionCategory(sub); },
+                      className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (isSubActive ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
+                    }, label);
+                  })
+                ) : null
+              ),
+
+              // Scrollable 3-Column Products Grid
+              h('div', { className: 'flex-1 min-h-0 overflow-y-auto p-2' },
+                inStockRegionProducts.length > 0 ? h('div', { className: 'grid grid-cols-3 gap-1.5 content-start pb-16' },
+                  inStockRegionProducts.map(renderProductCard)
+                ) : (
+                  h('div', { className: 'p-8 bg-white rounded-2xl text-center space-y-2 border border-stone-200 my-4' },
+                    h('span', { className: 'text-3xl block' }, '📦'),
+                    h('p', { className: 'text-xs font-bold text-stone-700' }, 'በዚህ መደርደሪያ ላይ ዕቃ የለም። ሌላ ከፈለጉ ይምረጡ'),
+                    h('button', {
+                      type: 'button',
+                      onClick: function() { setRegionCategory('All'); setCategorySearchQuery(''); },
+                      className: 'px-3 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold text-[10px] shadow-xs cursor-pointer'
+                    }, 'ሁሉንም እቃዎች እይ')
+                  )
                 )
               )
             ) : null,
