@@ -387,26 +387,28 @@
           const totalCartPrice = cart.reduce(function(s, i) { return s + (i.product.price_etb * i.quantity); }, 0);
           const totalCartCount = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
 
-          // Filter products by 6 Categories (selectedRegion) + Country of Origin Subcategory (regionCategory)
+          // Filter products by 7 Categories (6 CSV categories + USA Mart) + Subcategory (Product Type for USA Mart, Origin for others)
+          const isUsaMartSelected = selectedRegion === 'USA Mart';
           const categoryFilteredProducts = products.filter(function(p) {
             if (selectedRegion === 'All') return true;
             if (selectedRegion === 'Saved') return savedIds.indexOf(p.id) !== -1;
+            if (selectedRegion === 'USA Mart') return (p.origin || p.country || '').toUpperCase() === 'USA';
             return (p.category || '').toLowerCase() === selectedRegion.toLowerCase();
           });
 
-          const originCounts = {};
+          const subCounts = {};
           categoryFilteredProducts.forEach(function(p) {
-            const org = p.origin || p.country || 'Other';
-            originCounts[org] = (originCounts[org] || 0) + 1;
+            const key = isUsaMartSelected ? (p.category || 'Other') : (p.origin || p.country || 'Other');
+            subCounts[key] = (subCounts[key] || 0) + 1;
           });
-          const availableOrigins = Object.keys(originCounts).sort(function(a, b) {
-            return originCounts[b] - originCounts[a];
+          const availableSubcategories = Object.keys(subCounts).sort(function(a, b) {
+            return subCounts[b] - subCounts[a];
           });
 
           const inStockRegionProducts = categoryFilteredProducts.filter(function(p) {
             if (regionCategory === 'All') return true;
-            const org = p.origin || p.country || 'Other';
-            return org.toLowerCase() === regionCategory.toLowerCase();
+            const val = isUsaMartSelected ? (p.category || 'Other') : (p.origin || p.country || 'Other');
+            return val.toLowerCase() === regionCategory.toLowerCase();
           });
 
           // Worker CRUD handlers
@@ -910,19 +912,27 @@
                     ) : null
                   ),
 
-                  // 6 CSV Categories Grid (3x2) + Quick All / Saved
+                  // 7 Categories: Featured USA Mart (with USA Flag photo) + 6 CSV Categories Grid (3x2) + Quick All / Saved
                   h('div', { className: 'space-y-1 shrink-0' },
                     h('div', { className: 'flex items-center justify-between gap-1' },
                       h('button', {
                         type: 'button',
                         onClick: function() { setSelectedRegion('All'); setRegionCategory('All'); },
-                        className: 'px-2.5 py-0.5 rounded-full text-[9.5px] font-black border cursor-pointer ' + (selectedRegion === 'All' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-100 text-stone-700 border-stone-200')
+                        className: 'px-2.5 py-1 rounded-lg text-[9.5px] font-black border cursor-pointer shrink-0 ' + (selectedRegion === 'All' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-100 text-stone-700 border-stone-200')
                       }, 'All (' + products.length + ')'),
                       h('button', {
                         type: 'button',
+                        onClick: function() { setSelectedRegion('USA Mart'); setRegionCategory('All'); },
+                        className: 'flex-1 py-0.5 px-2 rounded-lg border flex items-center justify-center gap-1.5 transition-all cursor-pointer ' + (selectedRegion === 'USA Mart' ? 'border-amber-500 bg-amber-500 text-stone-950 font-black shadow-xs' : 'border-blue-200 bg-blue-50/70 text-stone-900 font-extrabold hover:bg-amber-50')
+                      },
+                        h('img', { src: '/public/categories/usa_mart.jpg', alt: 'USA Mart', className: 'w-5 h-5 rounded-sm object-cover border border-stone-300 shrink-0' }),
+                        h('span', { className: 'text-[9.5px] truncate' }, 'USA Mart (' + products.filter(function(p) { return (p.origin || p.country || '').toUpperCase() === 'USA'; }).length + ')')
+                      ),
+                      h('button', {
+                        type: 'button',
                         onClick: function() { setSelectedRegion('Saved'); setRegionCategory('All'); },
-                        className: 'px-2.5 py-0.5 rounded-full text-[9.5px] font-black border cursor-pointer ' + (selectedRegion === 'Saved' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200')
-                      }, '❤️ Saved (' + savedIds.length + ')')
+                        className: 'px-2.5 py-1 rounded-lg text-[9.5px] font-black border cursor-pointer shrink-0 ' + (selectedRegion === 'Saved' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200')
+                      }, '❤️ (' + savedIds.length + ')')
                     ),
                     h('div', { className: 'grid grid-cols-3 gap-1' },
                       SIX_CATEGORIES.map(function(cat) {
@@ -943,22 +953,25 @@
                     )
                   ),
 
-                  // Country of Origin Subcategory Pills
+                  // Subcategory Pills (Product Types for USA Mart, Country of Origin for the 6 Categories)
                   h('div', { className: 'flex items-center space-x-1 overflow-x-auto no-scrollbar pt-0.5 shrink-0' },
                     h('button', {
                       key: 'All',
                       type: 'button',
                       onClick: function() { setRegionCategory('All'); },
                       className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (regionCategory === 'All' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
-                    }, '🌍 All Origins (' + categoryFilteredProducts.length + ')'),
-                    availableOrigins.map(function(org) {
-                      const isOrgActive = regionCategory.toLowerCase() === org.toLowerCase();
+                    }, (isUsaMartSelected ? '📦 All Types (' : '🌍 All Origins (') + categoryFilteredProducts.length + ')'),
+                    availableSubcategories.map(function(sub) {
+                      const isSubActive = regionCategory.toLowerCase() === sub.toLowerCase();
+                      const label = isUsaMartSelected
+                        ? (getCategoryIcon(sub) + ' ' + sub + ' (' + subCounts[sub] + ')')
+                        : (getOriginFlag(sub) + ' ' + sub + ' (' + subCounts[sub] + ')');
                       return h('button', {
-                        key: org,
+                        key: sub,
                         type: 'button',
-                        onClick: function() { setRegionCategory(org); },
-                        className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (isOrgActive ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
-                      }, getOriginFlag(org) + ' ' + org + ' (' + originCounts[org] + ')');
+                        onClick: function() { setRegionCategory(sub); },
+                        className: 'shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold border transition-all cursor-pointer ' + (isSubActive ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200')
+                      }, label);
                     })
                   ),
 
