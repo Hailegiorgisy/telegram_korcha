@@ -1054,11 +1054,43 @@ app.post('/api/merchant/submissions', async (req, res) => {
 
 // Serve static
 const distPath = path.join(__dirname, 'dist');
+const publicDir = path.join(__dirname, 'public');
+const distPublicDir = path.join(distPath, 'public');
+
+// Mirror public/ into dist/public/ so Plesk Auto-configure (Nginx static serving from dist/) finds images
+function syncDir(src, dest) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      syncDir(srcPath, destPath);
+    } else if (entry.isFile()) {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+try {
+  syncDir(publicDir, distPublicDir);
+} catch (err) {
+  console.warn('[Static Sync] Could not mirror public/ to dist/public/:', err.message);
+}
+
 app.use(express.static(distPath, { index: false }));
 app.use('/uploads', express.static(uploadsDir));
-app.use('/public', express.static(path.join(__dirname, 'public')));
+app.use('/public', express.static(publicDir));
+app.use('/public', express.static(distPublicDir));
 app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api') || req.path === '/health') return next();
+  if (
+    req.path.startsWith('/api') ||
+    req.path === '/health' ||
+    req.path.startsWith('/public/') ||
+    req.path.startsWith('/uploads/')
+  ) {
+    return next();
+  }
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.set('Pragma', 'no-cache');
   res.set('Expires', '0');
